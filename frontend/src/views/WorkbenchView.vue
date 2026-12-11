@@ -51,6 +51,8 @@
       <button class="btn ghost" data-testid="reset" type="button" @click="resetFilters">重置条件</button>
     </form>
 
+    <EventKeyboardReview v-if="meta.key === 'event' || meta.key === 'fid'" :module-key="meta.key" />
+
     <div class="table-scroll"><table class="data-table">
       <thead>
         <tr>
@@ -122,6 +124,7 @@ import {
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
 import { domainFor } from '@/domain'
+import EventKeyboardReview from '@/components/EventKeyboardReview.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

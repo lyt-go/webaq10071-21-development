@@ -61,6 +61,34 @@ npm run build
 | 阈值监控 | `threshold` | 阈值监控 | 指标名称、预设阈值、达标判定 |
 | 导出报告 | `export` | 导出报告 | 报告格式、覆盖日期、生成时刻 |
 
+## 键盘查询交互证据与首次输入复核（事件处理增强）
+
+事件处理页（`/event`）在原清单与筛选之外，新增了「键盘查回反馈 · 首次输入复核」面板
+（`src/components/EventKeyboardReview.vue`，领域规则在 `src/domain/event-review.ts`，
+持久化在独立键 `load-timeline:event-review:v1`，服务入口 `src/api/event-review.ts`）：
+
+- 入口按钮「按一次真实键盘操作查回反馈」（`data-testid="keyboard-feedback-entry"`）开启一轮取证，
+  并把焦点交给筛选栏原有的「查询」按钮（`data-testid="query"`）；也可以不点击入口，直接对查询按钮
+  做真实键盘操作，面板会自动开轮采集。
+- 每一笔真实键盘操作生成独立交互记录（`IR-xxxx`），同一轮的两笔输入在等待反馈时重叠，反馈按
+  `interactionId` 各自异步结算：第一笔无可用反馈（缺证），第二笔回传属于它自己的有效读数。
+- 「申请检查这一轮查询的可见反馈」（`data-testid="apply-review"`）建立复核申请（`AP-xxxx`），
+  申请初建时不指定验收交互；值班人用单选（`data-testid="select-interaction-1/2"`）或点击卡片
+  固定所选输入。首次输入复核（`data-testid="first-input-review"`）只按所选输入判定：
+  - 所选为缺证那笔：可见「缺证」状态，可「记录首笔缺证，让原申请留待复核」，不产生通过意见；
+  - 所选为有证据那笔：可「出具标了来源的通过意见」（`data-testid="issue-pass-opinion"`），
+    意见 `OP-xxxx` 的来源严格等于所选交互编号（`data-testid="pass-opinion"` 的 `data-source`）。
+- 选择一旦固定，迟到的另一轮结果只更新它自己的记录，不会替换已选输入；任何反馈都只写回自己的
+  `interactionId`，两笔来源与全部历史轮次都保留在 localStorage 与「导出交互关联证据」CSV 中
+  （`data-testid="export-review-evidence"`）。原「导出事件处理清单」（`event.csv`）保持原结构，
+  不混入交互关联。同一复核面板也挂在「首次输入」（`/fid`）页面，便于把两轮证据交给首次输入复核。
+- 生产页面 `desk.html` 额外加载零依赖轻量采集器 `frontend/keyboard-collector.js`
+  （`window.__keyboardCollector`）：按键路径只做 O(1) 内存记录，不序列化、不写存储、不读布局，
+  连续 100 次相同键盘操作不新增超过 50ms 的主线程长任务。
+
+浏览器内自动化可使用稳定桥接 `window.__eventInteractionReview`
+（`getState/startRound/capture/apply/select/recordMissing/issuePass/reset/exportCsv`）。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

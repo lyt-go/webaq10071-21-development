@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.gitignore
+*.log
+npm-debug.log*
+.vite
+.cache
+coverage
+playwright-report
+test-results
+verify
+/tmp

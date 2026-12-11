@@ -1,3 +1,5 @@
+import './keyboard-collector.js'
+
 const button = document.querySelector('#open');
 button.addEventListener('click', async () => {
   const { renderProfile } = await import('./profile.js');
